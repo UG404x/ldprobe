@@ -1,0 +1,28 @@
+workflows:
+  ldprobe:
+    name: LDProbe unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          set -e
+          cd poc
+          SKIP_CODESIGN=1 BUNDLE_ID=com.ug404.LDProbe ./build.sh
+          ls -la ../build
+          mkdir -p ../Payload
+          cp -R ../build/LDProbe.app ../Payload/
+          cd ..
+          zip -r LDProbe.ipa Payload
+          ls -lh LDProbe.ipa
+    artifacts:
+      - LDProbe.ipa
+    publishing:
+      email:
+        recipients:
+          - jahid.2025usa@gmail.com
+        notify:
+          success: true
+          failure: true
